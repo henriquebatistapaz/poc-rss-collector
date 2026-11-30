@@ -7,3 +7,5 @@ target/
 /GEMINI.md
 /CODEX.md
 .DS_Store
+
+/data/
