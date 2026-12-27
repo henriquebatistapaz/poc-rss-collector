@@ -17,7 +17,7 @@ public class RssFeedLinkValidator {
             URI uri = new URI(value.trim());
             String scheme = uri.getScheme();
             String host = uri.getHost();
-            if (scheme == null || host == null || host.isBlank() || uri.getUserInfo() != null
+            if (scheme == null || host == null || uri.getUserInfo() != null
                     || uri.getFragment() != null) {
                 return false;
             }
