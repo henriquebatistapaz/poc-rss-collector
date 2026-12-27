@@ -31,7 +31,7 @@ public class BoundedFeedHttpFetcher implements FeedDocumentFetcher {
     @Override
     public String fetch(String feedUrl) throws IOException {
         URI current = URI.create(feedUrl);
-        for (int redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+        for (int redirects = 0; ; redirects++) {
             String currentUrl = current.toString();
             if (!linkValidator.resolvesOnlyToPublicAddresses(currentUrl)) {
                 throw new IOException("Feed URL resolves to a non-public or invalid destination");
@@ -73,7 +73,6 @@ public class BoundedFeedHttpFetcher implements FeedDocumentFetcher {
                 connection.disconnect();
             }
         }
-        throw new IOException("Feed redirect limit exceeded");
     }
 
     @FunctionalInterface
