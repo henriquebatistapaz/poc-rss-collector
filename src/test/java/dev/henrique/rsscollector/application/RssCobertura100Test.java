@@ -81,6 +81,8 @@ class RssCobertura100Test {
                 {new byte[] {(byte) 192, 88, 99, 1}, false}, {new byte[] {(byte) 192, 88, 98, 1}, true},
                 {new byte[] {(byte) 198, 18, 0, 1}, false}, {new byte[] {(byte) 198, 19, 0, 1}, false},
                 {new byte[] {(byte) 198, 20, 0, 1}, true}, {new byte[] {8, 8, 8, 8}, true},
+                {new byte[] {(byte) 198, 51, 100, 1}, false}, {new byte[] {(byte) 198, 51, 99, 1}, true},
+                {new byte[] {(byte) 203, 0, 113, 1}, false}, {new byte[] {(byte) 203, 0, 112, 1}, true},
         };
         for (Object[] caso : ipv4) {
             InetAddress address = mock(InetAddress.class);
@@ -93,10 +95,15 @@ class RssCobertura100Test {
                 {new byte[] {0x20, 0x01, 0x0d, (byte) 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
                 {new byte[] {0x20, 0x01, 0x0d, (byte) 0xb9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
                 {new byte[] {0x20, 0x01, 0x0c, (byte) 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
-                {new byte[] {0x20, 0x02, 0x0d, (byte) 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
+                {new byte[] {0x20, 0x02, 0x0d, (byte) 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
+                {new byte[] {0x20, 0x01, 0x00, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
+                {new byte[] {0x20, 0x01, 0x02, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
+                {new byte[] {0x3f, (byte) 0xff, 0x00, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
+                {new byte[] {0x3f, (byte) 0xff, 0x10, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
+                {new byte[] {0x00, 0x64, (byte) 0xff, (byte) 0x9b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
                 {new byte[] {(byte) 0xfe, (byte) 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
                 {new byte[] {(byte) 0xfe, (byte) 0xbf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
-                {new byte[] {(byte) 0xfe, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
+                {new byte[] {(byte) 0xfe, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
                 {new byte[] {(byte) 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, false},
                 {new byte[] {0x26, 0x06, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}, true},
         };
