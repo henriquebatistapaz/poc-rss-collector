@@ -63,7 +63,9 @@ class RssCollectorExtraCoverageTest {
                 {(byte) 0xfc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 {0x20, 0x01, 0x0d, (byte) 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 {(byte) 0xfe, (byte) 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {(byte) 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+                {(byte) 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                {0x20, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                {(byte) 0xfe, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
         };
         for (byte[] ip : badIps) {
             assertFalse((Boolean) isPub.invoke(val, InetAddress.getByAddress("h", ip)));
@@ -74,10 +76,8 @@ class RssCollectorExtraCoverageTest {
                 {(byte) 172, 15, 0, 1}, {(byte) 172, 32, 0, 1}, {(byte) 192, 1, 1, 1},
                 {(byte) 192, 88, 1, 1}, {(byte) 198, 20, 0, 1},
                 {0x26, 0x06, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {0x20, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 {0x20, 0x01, 0x0e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {0x20, 0x01, 0x0d, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {(byte) 0xfe, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+                {0x20, 0x01, 0x0d, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
         };
         for (byte[] ip : goodIps) {
             assertTrue((Boolean) isPub.invoke(val, InetAddress.getByAddress("h", ip)));
