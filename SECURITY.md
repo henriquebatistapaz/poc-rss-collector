@@ -28,4 +28,6 @@ Revisão 2026-12-29 (ordem "100% de segurança em todas poc", frente das bibliot
   conexão, mas o `HttpURLConnection` resolve de novo ao conectar (TOCTOU).
   A porta restrita ao padrão e a revalidação por redirect reduzem o impacto;
   eliminar de vez exige conexão fixada no IP validado, como no poc-collector.
-- Swagger/OpenAPI seguem ligados para uso local (bind loopback por padrão).
+- Swagger/OpenAPI seguem ligados para uso local (bind loopback por padrão);
+  `robots.txt` com `Disallow: /` acompanha o jar. Sem página própria:
+  OG/favicon/sitemap/UX não se aplicam a esta biblioteca.
