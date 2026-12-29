@@ -132,7 +132,7 @@ public class RssFeedParser {
         try {
             URI resolved = new URI(feedUrl).resolve(href.trim());
             return normalizeHttpUrl(resolved.toString());
-        } catch (URISyntaxException exception) {
+        } catch (URISyntaxException | IllegalArgumentException exception) {
             return null;
         }
     }

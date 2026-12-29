@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.springframework.web.server.ResponseStatusException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,7 +63,9 @@ class RssCollectorExtraCoverageTest {
                 {(byte) 0xfc, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 {0x20, 0x01, 0x0d, (byte) 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 {(byte) 0xfe, (byte) 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {(byte) 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+                {(byte) 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                {0x20, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+                {(byte) 0xfe, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
         };
         for (byte[] ip : badIps) {
             assertFalse((Boolean) isPub.invoke(val, InetAddress.getByAddress("h", ip)));
@@ -73,10 +76,8 @@ class RssCollectorExtraCoverageTest {
                 {(byte) 172, 15, 0, 1}, {(byte) 172, 32, 0, 1}, {(byte) 192, 1, 1, 1},
                 {(byte) 192, 88, 1, 1}, {(byte) 198, 20, 0, 1},
                 {0x26, 0x06, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {0x20, 0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 {0x20, 0x01, 0x0e, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {0x20, 0x01, 0x0d, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                {(byte) 0xfe, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
+                {0x20, 0x01, 0x0d, 0x01, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}
         };
         for (byte[] ip : goodIps) {
             assertTrue((Boolean) isPub.invoke(val, InetAddress.getByAddress("h", ip)));
@@ -91,7 +92,7 @@ class RssCollectorExtraCoverageTest {
         assertNull(norm.normalize(URI.create("ftp://e.com")));
         assertEquals("http://e.com/a", norm.normalize(URI.create("http://e.com:80/a?utm_source=x&fbclid=y")).toString());
         assertEquals("https://e.com:8443/a?flag&k=v", norm.normalize(URI.create("https://e.com:8443/a?flag&k=v&gclid=1")).toString());
-        assertNull(norm.normalize(URI.create("https://[2606:4700::1]:443/a?")));
+        assertEquals("https://[2606:4700::1]/a", norm.normalize(URI.create("https://[2606:4700::1]:443/a?")).toString());
     }
 
     @Test
@@ -205,7 +206,12 @@ class RssCollectorExtraCoverageTest {
   
         // Additional branches for >95%
         RssFeedLinkNormalizer norm = new RssFeedLinkNormalizer();
-        assertTrue(linkVal.resolvesOnlyToPublicAddresses("https://example.com/rss"));
+        // DNS determinístico (mock): sem depender de rede/DNS real
+        InetAddress publicAddress = InetAddress.getByAddress("example.com", new byte[] {93, (byte) 184, (byte) 216, 34});
+        try (MockedStatic<InetAddress> dns = mockStatic(InetAddress.class)) {
+            dns.when(() -> InetAddress.getAllByName("example.com")).thenReturn(new InetAddress[] {publicAddress});
+            assertTrue(linkVal.resolvesOnlyToPublicAddresses("https://example.com/rss"));
+        }
         assertEquals("https://e.com", norm.normalize(URI.create("https://e.com:443")).toString());
         assertEquals("http://e.com:8080/p", norm.normalize(URI.create("http://e.com:8080/p")).toString());
 

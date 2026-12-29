@@ -10,18 +10,25 @@ import org.springframework.stereotype.Component;
 public class RssFeedLinkValidator {
 
     public boolean isValidFeedUrl(String value) {
-        if (value == null || value.isBlank()) {
+        if (value == null || value.isBlank() || value.length() > 2_048) {
             return false;
         }
         try {
             URI uri = new URI(value.trim());
             String scheme = uri.getScheme();
             String host = uri.getHost();
-            if (scheme == null || host == null || host.isBlank() || uri.getUserInfo() != null
+            if (scheme == null || host == null || uri.getUserInfo() != null
                     || uri.getFragment() != null) {
                 return false;
             }
             if (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https")) {
+                return false;
+            }
+            // Porta só a padrão do esquema: feed público não é desculpa para
+            // varrer serviços em portas arbitrárias de IPs públicos.
+            int port = uri.getPort();
+            int defaultPort = scheme.equalsIgnoreCase("https") ? 443 : 80;
+            if (port != -1 && port != defaultPort) {
                 return false;
             }
             return isPublicHost(host);
@@ -81,16 +88,25 @@ public class RssFeedLinkValidator {
                     && !(first == 192 && second == 0)
                     && !(first == 192 && second == 168)
                     && !(first == 192 && second == 88 && third == 99)
-                    && !(first == 198 && (second == 18 || second == 19));
+                    && !(first == 198 && (second == 18 || second == 19))
+                    && !(first == 198 && second == 51 && third == 100)
+                    && !(first == 203 && second == 0 && third == 113);
         }
         if (bytes.length == 16) {
-            boolean documentationRange = Byte.toUnsignedInt(bytes[0]) == 0x20
-                    && Byte.toUnsignedInt(bytes[1]) == 0x01
-                    && Byte.toUnsignedInt(bytes[2]) == 0x0d
-                    && Byte.toUnsignedInt(bytes[3]) == 0xb8;
-            return (bytes[0] & 0xfe) != 0xfc && !documentationRange
-                    && (Byte.toUnsignedInt(bytes[0]) != 0xfe || (bytes[1] & 0xc0) != 0x80)
-                    && Byte.toUnsignedInt(bytes[0]) != 0xff;
+            // Mesmo critério do poc-collector: só unicast global 2000::/3,
+            // fora atribuição de protocolo, documentação, 6to4 e NAT64
+            // (64:ff9b::/96 cai fora do unicast global e embute IPv4 privado).
+            int first = Byte.toUnsignedInt(bytes[0]);
+            int second = Byte.toUnsignedInt(bytes[1]);
+            int third = Byte.toUnsignedInt(bytes[2]);
+            int fourth = Byte.toUnsignedInt(bytes[3]);
+            boolean globalUnicast = (first & 0xE0) == 0x20;
+            boolean protocolAssignment = first == 0x20 && second == 0x01 && (third & 0xFE) == 0;
+            boolean documentation = first == 0x20 && second == 0x01 && third == 0x0D && fourth == 0xB8;
+            boolean sixToFour = first == 0x20 && second == 0x02;
+            boolean documentationV2 = first == 0x3F && second == 0xFF && (third & 0xF0) == 0;
+            return globalUnicast && !protocolAssignment && !documentation && !sixToFour
+                    && !documentationV2;
         }
         return false;
     }
