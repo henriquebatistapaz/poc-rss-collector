@@ -16,10 +16,11 @@ Revisão 2026-12-29 (ordem "100% de segurança em todas poc", frente das bibliot
 - XML (DOM): DOCTYPE proibido, entidades externas e XInclude desligados,
   acesso externo a DTD/schema vazio, processamento seguro ligado, tetos de
   documento (1 MB) e de itens (1.000). SQL do outbox parametrizado.
-- API sem autenticação própria: bind padrão em 127.0.0.1
-  (`SERVER_ADDRESS` para mudar), erros sem mensagem/stack do servidor.
-  Não exponha sem autenticação e rate-limit na frente — cadastro/refresh
-  fazem requisições de saída a URLs do cliente.
+- API com chave: o servidor guarda só a impressão digital SHA-256, com validade
+  e escopo (`total`/`leitura`), conferida em tempo constante; sem credencial
+  válida tudo responde 401, inclusive o Swagger. 120 pedidos por minuto por IP,
+  corpo até 100 mil bytes, log sem corpo, filtros nem chave. Bind padrão em
+  127.0.0.1 (`SERVER_ADDRESS` para mudar), erros sem mensagem/stack.
 - Dependências: Spring Boot 4.1.4, Jackson 3.1.10/2.21.10 via override
   (CVE-2026-142546/142547/150521) e kafka-clients 4.4.0 (CVE-2026-35554+).
 
@@ -28,6 +29,6 @@ Revisão 2026-12-29 (ordem "100% de segurança em todas poc", frente das bibliot
   conexão, mas o `HttpURLConnection` resolve de novo ao conectar (TOCTOU).
   A porta restrita ao padrão e a revalidação por redirect reduzem o impacto;
   eliminar de vez exige conexão fixada no IP validado, como no poc-collector.
-- Swagger/OpenAPI seguem ligados para uso local (bind loopback por padrão);
-  `robots.txt` com `Disallow: /` acompanha o jar. Sem página própria:
+- O limite de pedidos é por IP e em memória; atrás de um proxy, todos dividem a
+  cota do IP dele. `robots.txt` com `Disallow: /` acompanha o jar. Sem página própria:
   OG/favicon/sitemap/UX não se aplicam a esta biblioteca.

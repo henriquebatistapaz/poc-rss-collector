@@ -27,23 +27,45 @@ mvn spring-boot:run
 Swagger UI: <http://localhost:8080/swagger-ui/index.html>
 OpenAPI JSON: <http://localhost:8080/v3/api-docs>
 
+## API interna e Postman
+
+Toda rota exige a chave, inclusive o Swagger. Sem credencial configurada, vencida ou malformada, a API fica fechada (401).
+
+```bash
+zsh scripts/criar-chave-api.sh total 90   # ou "leitura"; guarda a chave no Chaveiro do Mac
+```
+
+O script mostra o `export INTERNAL_API_CREDENTIAL=...` para subir o servidor: é só a impressão digital, com validade e escopo. A chave vai em `Authorization: Bearer` ou `X-API-Key`.
+
+- **Postman:** importe os dois arquivos de [`postman/`](postman/), escolha o ambiente `poc-rss-collector (local)` e cole a chave na variável secreta `apiKey`. Também dá para importar o OpenAPI de `/v3/api-docs`.
+- **Swagger:** abra <http://localhost:8080/swagger-ui/index.html>; o navegador pede login: usuário livre, senha = chave. Para testar rotas que gravam, use **Authorize**.
+- **Limites:** 120 pedidos por minuto por endereço (429), corpo de até 100 mil bytes (413) e chave `leitura` só para `GET`/`HEAD` (403). O log registra método, rota, status e IP, nunca corpo, filtros nem chave.
+
+
+Os exemplos abaixo usam a chave guardada no Chaveiro:
+
+```bash
+API_KEY="$(security find-generic-password -s poc-rss-collector-api -w)"
+```
+
 ## Cadastrar e atualizar feeds
 
 Cadastre um feed público válido. A resposta inclui um ID estável até o processo reiniciar:
 
 ```bash
-curl -X POST http://localhost:8080/v1/feeds -H 'Content-Type: application/json' -d '{"feedUrl":"https://feeds.bbci.co.uk/news/rss.xml"}'
+curl -X POST http://localhost:8080/v1/feeds -H "X-API-Key: $API_KEY" -H 'Content-Type: application/json' -d '{"feedUrl":"https://feeds.bbci.co.uk/news/rss.xml"}'
 ```
 
 Consulte feeds e links com `GET /v1/feeds` e `GET /v1/links`. Links aceitam `feedId`, `from` e `to` como filtros; datas usam ISO-8601 UTC. Para atualizar um feed manualmente, use `POST /v1/feeds/{id}/refresh`. O refresh preserva a identidade dos itens, atualiza metadados e não duplica entradas.
 
-O armazenamento é limitado a 100 feeds e 1.000 links por feed e é volátil. Não exponha a API sem autenticação e controles operacionais; cadastro/refresh fazem requisições de saída a URLs fornecidas pelo cliente.
+O armazenamento é limitado a 100 feeds e 1.000 links por feed e é volátil. Mesmo com a chave, não exponha a API sem controles operacionais; cadastro/refresh fazem requisições de saída a URLs fornecidas pelo cliente.
 
 ## Consultar se um link é um feed válido
 
 ```bash
-curl -X POST http://localhost:8080/v1/feeds/validate \\
-  -H 'Content-Type: application/json' \\
+curl -X POST http://localhost:8080/v1/feeds/validate \
+  -H "X-API-Key: $API_KEY" \
+  -H 'Content-Type: application/json' \
   -d '{"feedUrl":"https://feeds.bbci.co.uk/news/rss.xml"}'
 ```
 
