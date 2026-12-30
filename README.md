@@ -29,7 +29,7 @@ OpenAPI JSON: <http://localhost:8080/v3/api-docs>
 
 ## API interna e Postman
 
-Toda rota exige a chave, inclusive o Swagger; só `/actuator/health` fica aberta. Sem credencial configurada, vencida ou malformada, a API fica fechada (401).
+Toda rota exige a chave, inclusive o Swagger. Sem credencial configurada, vencida ou malformada, a API fica fechada (401).
 
 ```bash
 zsh scripts/criar-chave-api.sh total 90   # ou "leitura"; guarda a chave no Chaveiro do Mac
