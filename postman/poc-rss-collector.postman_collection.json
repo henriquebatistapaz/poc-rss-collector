@@ -1,0 +1,187 @@
+{
+  "info": {
+    "_postman_id": "e3d42d02-cba7-530a-a419-3227bdc59c2f",
+    "name": "poc-rss-collector",
+    "description": "Gerada a partir do OpenAPI. A chave fica só na variável secreta apiKey do ambiente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Acesso liberado', () => pm.expect(pm.response.code).to.not.be.oneOf([401, 403, 429]));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /v1/feeds",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/feeds",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "feeds"
+          ]
+        },
+        "description": "List registered feeds and their latest refresh status"
+      }
+    },
+    {
+      "name": "POST /v1/feeds",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/feeds",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "feeds"
+          ]
+        },
+        "description": "Register and fetch a public RSS or Atom feed",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"feedUrl\": \"https://feeds.bbci.co.uk/news/rss.xml\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const corpo = pm.response.json();",
+              "if (corpo.id) pm.collectionVariables.set('feedId', corpo.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /v1/feeds/{id}/refresh",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/feeds/:id/refresh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "feeds",
+            ":id",
+            "refresh"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{feedId}}"
+            }
+          ]
+        },
+        "description": "Fetch a registered feed now and add new links"
+      }
+    },
+    {
+      "name": "POST /v1/feeds/validate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/v1/feeds/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "feeds",
+            "validate"
+          ]
+        },
+        "description": "Fetch a public feed URL and check whether its document is valid RSS or Atom",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"feedUrl\": \"https://feeds.bbci.co.uk/news/rss.xml\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /v1/links",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/links",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "v1",
+            "links"
+          ],
+          "query": [
+            {
+              "key": "feedId",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "from",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "to",
+              "value": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List collected links with optional feed and publication-time filters"
+      }
+    }
+  ]
+}
